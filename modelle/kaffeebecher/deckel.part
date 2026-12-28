@@ -1,0 +1,41 @@
+partdown 3
+part "Deckel" {
+  use behaelter = part("behaelter.part")
+  material "PETG"
+  color "#f28a2e"
+  made by print(walls: 4, infill: 100)
+
+  param rillen: count = 24 in 12..36 "Griffrillen"
+  param spalt: length = 0.4 mm in 0.2..1 mm "Luft zur Schulter"
+
+  let r = behaelter.r
+  let ri = behaelter.deckel_ri
+  let dicke = behaelter.deckel_dicke
+  let unten = spalt - behaelter.hals_h
+  let gang_h = behaelter.gang_h
+  let fuss = behaelter.gang_fuss
+  let kopf = behaelter.gang_kopf
+  // why: eine halbe Steigung über dem Gang am Hals, so greifen beide ineinander
+  let gang_start = behaelter.gang_start - behaelter.rand + behaelter.steigung / 2
+
+  // Kappe, null liegt auf der Dichtfläche, die auf dem Rand aufsitzt
+  sketch profil on xz {
+    halb = polygon([[0, 0], [0, dicke], [r - 1 mm, dicke], [r, dicke - 1 mm], [r, unten + 0.4 mm], [r - 0.4 mm, unten], [ri + 0.5 mm, unten], [ri, unten + 0.5 mm], [ri, 0]])
+  }
+  kappe = revolve(profil, axis: y)
+
+  // Gewindegang innen, gleiche Form wie am Hals
+  sketch gang_profil on xz {
+    gang = polygon([[ri + 0.4 mm, gang_start - fuss / 2], [ri, gang_start - fuss / 2], [ri - gang_h, gang_start - kopf / 2], [ri - gang_h, gang_start + kopf / 2], [ri, gang_start + fuss / 2], [ri + 0.4 mm, gang_start + fuss / 2]])
+  }
+  gewinde = sweep(gang_profil, along: helix(pitch: behaelter.steigung, turns: (0 - 0.25 mm - fuss / 2 - gang_start) / behaelter.steigung))
+
+  // Griffrillen, 0,5 mm tief, damit genug Wand bleibt
+  sketch rillen_plan on kappe.top {
+    kerben = spin(circle(d: 3 mm, center: [r + 1 mm, 0]), count: rillen)
+  }
+  griff = cut(rillen_plan)
+
+  frame sitz = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(kappe.top, at: [0, 0])
+}

@@ -1,0 +1,47 @@
+partdown 3
+part "Behälter" {
+  material "PETG"
+  color "#f28a2e"
+  made by print(walls: 4, infill: 100)
+
+  // why: 60 mm ist die gewünschte Höhe mit aufgeschraubtem Deckel
+  param gesamt_h: length = 60 mm in 50..90 mm "Gesamthöhe mit Deckel"
+  // rough: Durchmesser so gewählt, dass rund 60 ml für 18 g Bohnen entstehen
+  param d_aussen: length = 42 mm in 40..48 mm "Außendurchmesser"
+  param wand: length = 1.6 mm in 1.2..2.4 mm "Wandstärke"
+  param boden: length = 1.6 mm in 1.2..3 mm "Bodenstärke"
+  param deckel_dicke: length = 2 mm in 1.6..3 mm "Deckelstärke oben"
+  param hals_h: length = 11 mm in 10..14 mm "Höhe des Gewindehalses"
+  param steigung: length = 4 mm in 4..5 mm "Gewindesteigung"
+  // rough: Startwert für PETG am Kobra S1, nach dem ersten Druck anpassen
+  param spiel: length = 0.35 mm in 0.2..0.6 mm "Gewindespiel pro Seite"
+
+  let rand = gesamt_h - deckel_dicke
+  let schulter = rand - hals_h
+  let r = d_aussen / 2
+  let gang_h = 1.2 mm
+  let deckel_ri = r - 2 mm
+  let hals_r = deckel_ri - gang_h - spiel
+  let mund_r = hals_r - 1.65 mm
+  let innen_r = r - wand
+  // why: Flanken mit 45 Grad drucken ohne Stützen, 0,45 mm Luft in der Höhe
+  let gang_fuss = (steigung + 2 * gang_h + 2 * spiel - 0.9 mm) / 2
+  let gang_kopf = gang_fuss - 2 * gang_h
+  let gang_start = schulter + 0.5 mm
+  let konus_oben = schulter - 1 mm
+
+  // Becher mit Hals als ein Drehkörper, innen mit 45-Grad-Schräge statt Kante
+  sketch profil on xz {
+    halb = polygon([[0, 0], [r - 0.8 mm, 0], [r, 0.8 mm], [r, schulter - 0.4 mm], [r - 0.4 mm, schulter], [hals_r, schulter], [hals_r, rand - 0.6 mm], [hals_r - 0.6 mm, rand], [mund_r + 0.3 mm, rand], [mund_r, rand - 0.3 mm], [mund_r, konus_oben], [innen_r, konus_oben - (innen_r - mund_r)], [innen_r, boden + 1.5 mm], [innen_r - 1.5 mm, boden], [0, boden]])
+  }
+  becher = revolve(profil, axis: y)
+
+  // Grober Gewindegang außen am Hals
+  sketch gang_profil on xz {
+    gang = polygon([[hals_r - 0.4 mm, gang_start - gang_fuss / 2], [hals_r, gang_start - gang_fuss / 2], [hals_r + gang_h, gang_start - gang_kopf / 2], [hals_r + gang_h, gang_start + gang_kopf / 2], [hals_r, gang_start + gang_fuss / 2], [hals_r - 0.4 mm, gang_start + gang_fuss / 2]])
+  }
+  gewinde = sweep(gang_profil, along: helix(pitch: steigung, turns: (rand - 0.6 mm - gang_fuss / 2 - gang_start) / steigung))
+
+  frame mund = place(origin: [0, 0, rand], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(becher.bottom, at: [0, 0])
+}
