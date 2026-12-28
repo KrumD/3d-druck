@@ -1,0 +1,46 @@
+{
+    "type": "filament",
+    "from": "User",
+    "inherits": "Anycubic PETG @Anycubic Kobra S1 0.4 nozzle",
+    "name": "Karam PETG Normal",
+    "filament_settings_id": [
+        "Karam PETG Normal"
+    ],
+    "version": "2.3.1.10",
+    "nozzle_temperature_initial_layer": [
+        "240"
+    ],
+    "nozzle_temperature": [
+        "235"
+    ],
+    "filament_max_volumetric_speed": [
+        "12"
+    ],
+    "cool_plate_temp": [
+        "70"
+    ],
+    "cool_plate_temp_initial_layer": [
+        "70"
+    ],
+    "filament_retraction_length": [
+        "1.7"
+    ],
+    "filament_retraction_speed": [
+        "60"
+    ],
+    "filament_retract_before_wipe": [
+        "70%"
+    ],
+    "overhang_fan_speed": [
+        "100"
+    ],
+    "filament_flow_ratio": [
+        "0.87"
+    ],
+    "pressure_advance": [
+        "0.04"
+    ],
+    "enable_pressure_advance": [
+        "1"
+    ]
+}
