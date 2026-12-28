@@ -1,0 +1,20 @@
+name: Modelle und Presets prüfen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install trimesh numpy scipy networkx
+      - run: python3 pruefen.py
+      - run: python3 presets/bauen.py --pruefen
